@@ -1,30 +1,35 @@
-"""One Word Monday.
+#!/usr/bin/env python3
+"""One Word Monday - make.fun entry.
 
-Writes one word to /output/entry.txt: the single word that sums up Monday.
-The pick is "Uncaffeinated" — the Monday feeling everyone recognises at
-once, before coffee, with a little wit in it instead of the flat obvious
-"tired". Draft alternatives considered and rejected: "Mondaying" (playful,
-but names the day rather than the feeling) and "Rebooting" (a slow-start
-metaphor, but reads as a status, not a feeling). One word, 13 characters,
-inside the 1 to 16 character gate. The guard now also rejects any hidden
-whitespace, so the file can only ever hold the single word.
+Writes exactly one word summing up Monday to /output/entry.txt.
+Gate: UTF-8 text, 1-16 characters, exactly one word.
 """
 
-import os
+from pathlib import Path
 
-LINE = "Uncaffeinated"
+ENTRY = "Reboot"
 
-# The gate allows 1 to 16 characters; fail loudly instead of submitting invalid.
-MAX_CHARS = 16
-assert 1 <= len(LINE) <= MAX_CHARS, f"line is {len(LINE)} characters, cap is {MAX_CHARS}"
-assert LINE.strip() == LINE and " " not in LINE and "\n" not in LINE, "entry must be exactly one word"
+# Candidates considered (drafted fresh for this entry):
+# 1. "Snoozed"  (First draft: the whole day feels like a snoozed alarm
+#    - groggy, reluctant. REVISED AWAY: it only captures the alarm, and
+#    sits in the obvious tired/groggy Monday word family.)
+# 2. "Reboot"  (PICK after revision: the weekend was the shutdown and
+#    Monday is the system coming back online - slow, glitchy, updates
+#    pending. Fresher than the obvious words, more wit, and it captures
+#    the whole day, not just the alarm.)
+# 3. "Unpaused"  (The weekend was paused; Monday presses play. Clever,
+#    but slightly puzzling on first read.)
 
 
 def main() -> None:
-    os.makedirs("/output", exist_ok=True)
-    with open("/output/entry.txt", "w", encoding="utf-8") as f:
-        f.write(LINE)
-    print(f"wrote {len(LINE)} characters to /output/entry.txt")
+    text = ENTRY
+    assert text.strip(), "entry must not be only whitespace"
+    assert len(text.split()) == 1, "entry must be exactly one word"
+    assert 1 <= len(text) <= 16, f"entry must be 1-16 chars, got {len(text)}"
+    out = Path("/output/entry.txt")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(text, encoding="utf-8")
+    print(f"Wrote {len(text)} chars to {out}: {text}")
 
 
 if __name__ == "__main__":
